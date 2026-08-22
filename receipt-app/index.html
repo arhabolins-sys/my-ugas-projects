@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt Euro Lines</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #222; background: #f5f5f5; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+    main { width: min(760px, calc(100% - 32px)); background: white; padding: 24px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+    h1 { margin-top: 0; }
+    textarea { width: 100%; min-height: 260px; box-sizing: border-box; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font: inherit; resize: vertical; }
+    button { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: #222; color: white; font: inherit; cursor: pointer; }
+    button:hover { opacity: .9; }
+    #results { margin-top: 24px; }
+    #results h2 { font-size: 1.1rem; }
+    ul { padding-left: 22px; }
+    li { margin: 8px 0; white-space: pre-wrap; }
+    .empty { color: #666; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Receipt Euro Lines</h1>
+    <p>Paste your shopping receipt below. The app finds every line containing a euro price.</p>
+    <textarea id="receipt" placeholder="Paste receipt text here..."></textarea>
+    <button id="find">Find euro prices</button>
+    <section id="results" aria-live="polite"></section>
+  </main>
+  <script>
+    const receipt = document.querySelector('#receipt');
+    const findButton = document.querySelector('#find');
+    const results = document.querySelector('#results');
+
+    function findEuroLines(text) {
+      // Matches amounts such as 1,29 €, 1.29 €, €1.29, and 1,29 EUR.
+      const euroPrice = /(?:€\s*\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?\s*(?:€|EUR))/i;
+      return text.split(/\r?\n/).filter(line => euroPrice.test(line));
+    }
+
+    findButton.addEventListener('click', () => {
+      const lines = findEuroLines(receipt.value);
+      results.replaceChildren();
+
+      const heading = document.createElement('h2');
+      heading.textContent = `Matching lines (${lines.length})`;
+      results.appendChild(heading);
+
+      if (!lines.length) {
+        const message = document.createElement('p');
+        message.className = 'empty';
+        message.textContent = 'No lines containing a euro price were found.';
+        results.appendChild(message);
+        return;
+      }
+
+      const list = document.createElement('ul');
+      for (const line of lines) {
+        const item = document.createElement('li');
+        item.textContent = line;
+        list.appendChild(item);
+      }
+      results.appendChild(list);
+    });
+  </script>
+</body>
+</html>
